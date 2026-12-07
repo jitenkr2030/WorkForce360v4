@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ obj.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">{{ obj.name }}</h1>
+  <div class="btn-group">
+    <a href="{% url 'documents:generate' obj.id %}" class="btn btn-primary btn-sm"><i class="bi bi-magic"></i> Generate</a>
+    <a href="{% url 'documents:index' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><i class="bi bi-code"></i> Template Body (Django template syntax)</div>
+  <div class="card-body">
+    <pre class="small bg-light p-3" style="white-space: pre-wrap;">{{ obj.template_body }}</pre>
+  </div>
+</div>
+{% endblock %}

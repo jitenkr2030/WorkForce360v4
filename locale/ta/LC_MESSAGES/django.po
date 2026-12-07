@@ -1,0 +1,40 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: WorkForce 360\n"
+"Language: ta\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Dashboard"
+msgstr "டாஷ்போர்டு"
+
+msgid "Employees"
+msgstr "ஊழியர்கள்"
+
+msgid "Attendance"
+msgstr "வருகை"
+
+msgid "Leaves"
+msgstr "விடுப்பு"
+
+msgid "Payroll"
+msgstr "சம்பளம்"
+
+msgid "Tasks"
+msgstr "பணிகள்"
+
+msgid "Reports"
+msgstr "அறிக்கைகள்"
+
+msgid "Organization"
+msgstr "நிறுவனம்"
+
+msgid "Sign in"
+msgstr "உள்நுழைய"
+
+msgid "Username"
+msgstr "பயனர்பெயர்"
+
+msgid "Password"
+msgstr "கடவுச்சொல்"

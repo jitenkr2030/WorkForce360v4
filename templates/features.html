@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Features Catalog · {{ brand_app_name|default:"WorkForce 360" }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Features Catalog</h1>
+    <p class="text-muted mb-0 small">{{ total_categories }} categories · {{ total_features }} features · {{ brand_app_name|default:"WorkForce 360" }}</p>
+  </div>
+  <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Dashboard</a>
+</div>
+
+<div class="alert alert-info small">
+  <i class="bi bi-info-circle"></i> This is a complete catalog of every feature in the platform. Use it for sales demos, audits, onboarding new admins, or planning roadmap items.
+</div>
+
+{% for category in catalog %}
+<div class="card mb-4">
+  <div class="card-header d-flex align-items-center gap-2">
+    <i class="bi bi-{{ category.icon }} fs-5 text-primary"></i>
+    <strong>{{ category.category }}</strong>
+    <span class="badge text-bg-secondary ms-auto">{{ category.features|length }} features</span>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      {% for name, desc in category.features %}
+      <div class="col-md-6 col-lg-4">
+        <div class="border rounded p-3 h-100">
+          <div class="fw-semibold small text-primary">{{ name }}</div>
+          <div class="text-muted small mt-1">{{ desc }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<div class="card bg-light">
+  <div class="card-body text-center py-4">
+    <h2 class="h4 mb-2">{{ total_features }} features across {{ total_categories }} categories</h2>
+    <p class="text-muted mb-0">All features are tenant-scoped, role-aware, and integrated with the workflow engine where applicable.</p>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary mt-3"><i class="bi bi-speedometer2"></i> Go to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Assessments{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">Assessments</h1>
+  <a href="{% url 'training:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Courses</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-list"></i> Available Assessments</div>
+  <div class="list-group list-group-flush">
+    {% for a in assessments %}
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+      <div>
+        <div class="fw-semibold">{{ a.title }}</div>
+        <div class="text-muted small">{{ a.course.name }} · {{ a.duration_minutes }}min · Pass {{ a.passing_score_percent }}% · Max {{ a.max_attempts }} attempts</div>
+      </div>
+      <div class="btn-group">
+        <a href="{% url 'training:assessment_detail' a.id %}" class="btn btn-sm btn-outline-secondary">Preview</a>
+        <form method="post" action="{% url 'training:start_attempt' a.id %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-primary"><i class="bi bi-play"></i> Start</button>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <div class="list-group-item text-muted small">No assessments available.</div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if my_attempts %}
+<div class="card">
+  <div class="card-header"><i class="bi bi-clock-history"></i> My Recent Attempts</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Assessment</th><th>Score</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for a in my_attempts %}
+        <tr>
+          <td>{{ a.assessment.title }}</td>
+          <td>{{ a.score_percent|floatformat:0 }}%</td>
+          <td><span class="status-pill {{ a.status|cut:'_' }}">{{ a.get_status_display }}</span></td>
+          <td class="small">{{ a.started_at|date:"d M Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

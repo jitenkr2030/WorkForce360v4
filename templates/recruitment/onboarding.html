@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Onboarding{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Onboarding</h1>
+    <p class="text-muted mb-0 small">New hires · checklists · background verification</p>
+  </div>
+  <div class="btn-group">
+    <a href="{% url 'recruitment:checklist_create' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-check"></i> New Checklist</a>
+    <a href="{% url 'recruitment:verification_create' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-shield-check"></i> Background Check</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-people"></i> New Hires (Last 60 days)</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Employee</th><th>Code</th><th>Joined</th><th>Onboarding</th><th></th></tr></thead>
+      <tbody>
+        {% for e in new_hires %}
+        <tr>
+          <td><div class="fw-semibold">{{ e.full_name }}</div><div class="small text-muted">{{ e.designation.name|default:"" }}</div></td>
+          <td><code>{{ e.employee_code }}</code></td>
+          <td class="small">{{ e.joining_date|date:"d M Y" }}</td>
+          <td>
+            {% if e.onboarding_total %}
+              <div class="progress" style="height: 8px;">
+                <div class="progress-bar bg-success" style="width: {% widthratio e.onboarding_done e.onboarding_total 100 %}%;"></div>
+              </div>
+              <span class="small text-muted">{{ e.onboarding_done }} / {{ e.onboarding_total }} tasks</span>
+            {% else %}
+              <span class="text-muted small">Not initiated</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="btn-group">
+              {% if not e.onboarding_total %}
+              <form method="post" action="{% url 'recruitment:initiate_onboarding' e.id %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-primary"><i class="bi bi-play"></i> Initiate</button>
+              </form>
+              {% endif %}
+              <a href="{% url 'recruitment:employee_onboarding' e.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i> View</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No new hires in last 60 days.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

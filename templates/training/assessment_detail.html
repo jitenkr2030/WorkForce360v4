@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ assessment.title }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{{ assessment.title }}</h1>
+    <p class="text-muted mb-0 small">{{ assessment.course.name }} · {{ assessment.questions.count }} questions · {{ assessment.duration_minutes }}min</p>
+  </div>
+  <form method="post" action="{% url 'training:start_attempt' assessment.id %}">
+    {% csrf_token %}
+    <button class="btn btn-primary btn-sm"><i class="bi bi-play"></i> Start Attempt</button>
+  </form>
+</div>
+<div class="card">
+  <div class="card-header"><i class="bi bi-question-circle"></i> Questions Preview</div>
+  <ol class="list-group list-group-flush list-group-numbered">
+    {% for q in assessment.questions.all %}
+    <li class="list-group-item small">{{ q.text }}</li>
+    {% endfor %}
+  </ol>
+</div>
+{% endblock %}

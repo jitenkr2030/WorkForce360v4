@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Documents</h1>
+    <p class="text-muted mb-0 small">Templates · generated documents</p>
+  </div>
+  <a href="{% url 'documents:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> New Template</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-file-earmark-text"></i> Templates</div>
+  <div class="list-group list-group-flush">
+    {% for t in templates %}
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+      <div>
+        <div class="fw-semibold">{{ t.name }} <span class="badge text-bg-secondary">{{ t.code }}</span></div>
+        <div class="text-muted small">{{ t.description|truncatewords:20 }}</div>
+      </div>
+      <div class="btn-group">
+        <a href="{% url 'documents:detail' t.id %}" class="btn btn-sm btn-outline-secondary">Preview</a>
+        <a href="{% url 'documents:generate' t.id %}" class="btn btn-sm btn-primary"><i class="bi bi-magic"></i> Generate</a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="list-group-item text-muted small">No templates. Defaults will be seeded on first visit.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-clock-history"></i> Recently Generated</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Document</th><th>Employee</th><th>Generated</th><th></th></tr></thead>
+      <tbody>
+        {% for d in recent_docs %}
+        <tr>
+          <td>{{ d.name }}</td>
+          <td>{{ d.employee.full_name }}</td>
+          <td class="small">{{ d.generated_at|date:"d M Y H:i" }}</td>
+          <td><a href="{% url 'documents:generated_detail' d.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

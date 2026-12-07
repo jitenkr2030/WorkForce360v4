@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Checkout · {{ invoice.invoice_no }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-credit-card"></i> Payment Checkout</div>
+      <div class="card-body">
+        <h2 class="h4 mb-3">Invoice {{ invoice.invoice_no }}</h2>
+        <dl class="row mb-4">
+          <dt class="col-sm-4">Issued</dt><dd class="col-sm-8">{{ invoice.issued_at|date:"d M Y" }}</dd>
+          <dt class="col-sm-4">Due</dt><dd class="col-sm-8">{{ invoice.due_at|date:"d M Y" }}</dd>
+          <dt class="col-sm-4">Amount</dt><dd class="col-sm-8">₹{{ invoice.amount|floatformat:2 }}</dd>
+          <dt class="col-sm-4">GST (18%)</dt><dd class="col-sm-8">₹{{ invoice.tax|floatformat:2 }}</dd>
+          <dt class="col-sm-4"><strong>Total</strong></dt><dd class="col-sm-8"><strong class="fs-5">{{ amount_display }}</strong></dd>
+        </dl>
+
+        {% if demo_mode %}
+        <div class="alert alert-warning">
+          <i class="bi bi-exclamation-triangle"></i> Razorpay is not configured (RAZORPAY_KEY_ID missing).<br>
+          Running in <strong>demo mode</strong> — click below to simulate a successful payment.
+        </div>
+        <form method="post" action="{% url 'billing:verify_payment' %}" id="demoForm">
+          {% csrf_token %}
+          <input type="hidden" name="invoice_id" value="{{ invoice.id }}">
+          <input type="hidden" name="order_id" value="demo_order_{{ invoice.id }}">
+          <input type="hidden" name="payment_id" value="demo_pay_{{ invoice.id }}">
+          <input type="hidden" name="signature" value="demo_signature">
+          <button class="btn btn-success btn-lg w-100"><i class="bi bi-check-circle"></i> Pay {{ amount_display }} (Demo)</button>
+        </form>
+        {% else %}
+        <div id="razorpay-container"></div>
+        <button id="payBtn" class="btn btn-primary btn-lg w-100"><i class="bi bi-credit-card"></i> Pay {{ amount_display }}</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if not demo_mode %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const order = {{ order|safe|default:'{}' }};
+document.getElementById('payBtn').onclick = () => {
+  const rzp = new Razorpay({
+    key: "{{ razorpay_key_id }}",
+    amount: {{ amount_paise }},
+    currency: "INR",
+    name: "WorkForce 360",
+    description: "Invoice {{ invoice.invoice_no }}",
+    order_id: order.id,
+    handler: async function(response) {
+      const fd = new FormData();
+      fd.append('invoice_id', {{ invoice.id }});
+      fd.append('order_id', response.razorpay_order_id);
+      fd.append('payment_id', response.razorpay_payment_id);
+      fd.append('signature', response.razorpay_signature);
+      fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+      const r = await fetch('{% url "billing:verify_payment" %}', {method: 'POST', body: fd});
+      const data = await r.json();
+      if (data.status === 'success') {
+        alert('Payment successful! Invoice marked as paid.');
+        window.location.href = '{% url "billing:invoices" %}';
+      } else {
+        alert('Payment verification failed: ' + data.error);
+      }
+    },
+    prefill: {
+      name: "{{ request.user.display_name }}",
+      email: "{{ request.user.email }}",
+    },
+    theme: { color: "#1f3a8a" }
+  });
+  rzp.open();
+};
+</script>
+{% endif %}
+{% endblock %}

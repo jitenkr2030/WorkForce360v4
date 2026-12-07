@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Onboarding · {{ employee.full_name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{{ employee.full_name }}</h1>
+    <p class="text-muted mb-0 small"><code>{{ employee.employee_code }}</code> · Joined {{ employee.joining_date|date:"d M Y" }}</p>
+  </div>
+  <a href="{% url 'recruitment:onboarding' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-list-check"></i> Onboarding Tasks</div>
+      <div class="list-group list-group-flush">
+        {% for t in tasks %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold small">{{ t.title }}
+              <span class="badge text-bg-{% if t.task_type == 'asset' %}info{% elif t.task_type == 'training' %}success{% elif t.task_type == 'document' %}warning{% else %}secondary{% endif %}">{{ t.get_task_type_display }}</span>
+            </div>
+            <div class="text-muted small">Due {{ t.due_date|date:"d M Y"|default:"—" }} · {{ t.get_status_display }}</div>
+            {% if t.notes %}<div class="text-muted small">{{ t.notes }}</div>{% endif %}
+          </div>
+          {% if t.status != 'completed' %}
+          <form method="post" action="{% url 'recruitment:complete_task' t.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="notes" value="">
+            <button class="btn btn-sm btn-success"><i class="bi bi-check"></i></button>
+          </form>
+          {% else %}
+          <span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Done</span>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No tasks. <form method="post" action="{% url 'recruitment:initiate_onboarding' employee.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-link p-0">Initiate checklist →</button></form></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-shield-check"></i> Background Verification</div>
+      <div class="list-group list-group-flush small">
+        {% for v in background_checks %}
+        <div class="list-group-item">
+          <div class="fw-semibold">{{ v.get_check_type_display }}</div>
+          <div class="text-muted">Vendor: {{ v.vendor|default:"—" }} · Initiated {{ v.initiated_at }}</div>
+          <form method="post" action="{% url 'recruitment:verification_status' v.id %}" class="mt-1">
+            {% csrf_token %}
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+              {% for code, label in v.STATUS_CHOICES %}
+              <option value="{{ code }}" {% if v.status == code %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No verification initiated. <a href="{% url 'recruitment:verification_create' %}">Start one →</a></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

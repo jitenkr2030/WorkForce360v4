@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Generate {{ template.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">Generate {{ template.name }}</h1>
+  <a href="{% url 'documents:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Select Employee</label>
+        <select name="employee" class="form-select" required>
+          <option value="">Choose...</option>
+          {% for e in employees %}
+          <option value="{{ e.id }}">{{ e.full_name }} ({{ e.employee_code }}) — {{ e.designation.name|default:"" }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary"><i class="bi bi-magic"></i> Generate Document</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

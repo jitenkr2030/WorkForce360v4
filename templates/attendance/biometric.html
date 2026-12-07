@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Biometric Devices{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Biometric Devices</h1>
+    <p class="text-muted mb-0 small">{{ devices|length }} registered · {{ pending_punches }} pending punches</p>
+  </div>
+  <div class="btn-group">
+    <form method="post" action="{% url 'attendance:biometric_sync' %}">
+      {% csrf_token %}
+      <button class="btn btn-outline-success btn-sm"><i class="bi bi-arrow-repeat"></i> Sync Now</button>
+    </form>
+    <a href="{% url 'attendance:biometric_add' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Register Device</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-hdd-network"></i> Registered Devices</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Name</th><th>Serial</th><th>Type</th><th>Branch</th><th>IP</th><th>Last Sync</th><th>API Key</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for d in devices %}
+        <tr>
+          <td><div class="fw-semibold">{{ d.name }}</div><div class="small text-muted">{{ d.location_description }}</div></td>
+          <td><code>{{ d.serial_number }}</code></td>
+          <td>{{ d.get_device_type_display }}</td>
+          <td>{{ d.branch.name|default:"—" }}</td>
+          <td class="small">{{ d.ip_address|default:"—" }}:{{ d.port }}</td>
+          <td class="small text-muted">{{ d.last_sync_at|default:"Never"|date:"d M Y H:i" }}</td>
+          <td><code class="small">{{ d.api_key|slice:":16" }}…</code></td>
+          <td><span class="status-pill {% if d.is_active %}active{% else %}inactive{% endif %}">{{ d.is_active|yesno:"Active,Inactive" }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No devices registered. <a href="{% url 'attendance:biometric_add' %}">Register one →</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-clock-history"></i> Recent Biometric Punches</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Time</th><th>Biometric ID</th><th>Employee</th><th>Type</th><th>Mode</th><th>Processed</th></tr></thead>
+      <tbody>
+        {% for p in recent_punches %}
+        <tr>
+          <td class="small">{{ p.punch_time|date:"d M Y H:i:s" }}</td>
+          <td><code>{{ p.biometric_user_id }}</code></td>
+          <td>{{ p.employee.full_name|default:"Unmapped" }}</td>
+          <td>{{ p.get_punch_type_display }}</td>
+          <td>{{ p.verify_mode }}</td>
+          <td>{% if p.is_processed %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-warning">Pending</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No biometric punches received.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="alert alert-info small mt-3">
+  <strong>Webhook endpoint:</strong> <code>POST {{ request.scheme }}://{{ request.get_host }}{% url 'attendance:biometric_webhook' %}</code><br>
+  Devices should POST JSON with <code>api_key</code>, <code>biometric_user_id</code>, <code>punch_time</code> (ISO 8601), optional <code>punch_type</code> and <code>verify_mode</code>.
+</div>
+{% endblock %}
